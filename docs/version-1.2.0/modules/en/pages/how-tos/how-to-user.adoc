@@ -2,7 +2,7 @@ include::partial$variables.adoc[]
 
 = Interacting with Liz (AI Assistant)
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-09-04
+:revdate: 2026-12-08
 :page-revdate: {revdate}
 :description: Learn how to use Liz, the AI assistant in {project-name}, to troubleshoot resources and manage workloads.
 
@@ -78,4 +78,8 @@ Not sure where to start? Try asking Liz these questions:
 | *Troubleshooting* | "The application is slow; find the root cause." | *SUSE Observability Agent* (analyzes metrics and logs)
 | *Skills up* | "How do I install a helm chart in Rancher?" | *Knowledge * (provides documentation sources)
 | *Provisioning* | "Analyze the cluster and troubleshoot any problems." | *Rancher-Provisioning Agent* (checks infrastructure health)
+| *Permissions* | "Why can't user alice create ConfigMaps in namespace web-app?" | *Rancher Agent* (reads users, roles, and role bindings)
+| *Projects* | "Give alice the read-only role on project web." | *Rancher Agent* (adds a project member after you confirm)
+| *Quotas* | "Review the quota of project web and recommend changes." | *Rancher Agent* (compares project and namespace quotas with usage)
+| *Audit* | "Who deleted the user bob in the last 24 hours?" | *Rancher Agent* (searches the Rancher audit log, see xref:how-tos/how-to-admin.adoc#audit-log-search[prerequisites])
 |===
