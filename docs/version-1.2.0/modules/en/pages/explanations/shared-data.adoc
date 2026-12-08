@@ -39,8 +39,11 @@ The following list of actions defines the data collected from the Rancher Manage
 | **Continuous Delivery & GitOps**
 | `listGitRepos`, `getGitRepo`, `analyzeFleetResources`
 
-| **Users, Roles & Permissions**
-| `getUser`, `getRoleTemplate`, `listRoleTemplates`, `listClusterRoleTemplateBindings`, `listProjectRoleTemplateBindings`, `listGlobalRoles`, `getGlobalRole`, `listGlobalRoleBindings`
+| **Users & Authentication**
+| `getCurrentUser`, `getUser`, `listUsers`, `listAuthProviders`, `auditInactiveUsers`, `listTokenUsage`
+
+| **Roles & Permissions**
+| `getRoleTemplate`, `listRoleTemplates`, `listClusterRoleTemplateBindings`, `listProjectRoleTemplateBindings`, `listGlobalRoles`, `getGlobalRole`, `listGlobalRoleBindings`
 
 | **Projects & Quotas**
 | `auditProjectQuota`
@@ -54,6 +57,8 @@ These actions fetch data from the environment and share the result with the LLM.
 
 * Secrets and API keys
 * Usernames and groups
+* User details, such as authentication providers, account status, and last login times
+* Token usage, such as the type, expiry date, and last use of each token (token values aren't shared)
 * IP addresses and network configurations
 * Role bindings, project members, and quotas
 * Rancher API audit log entries, including user identities, client IP addresses, request URIs, request bodies, and, if you ask for full bodies, response bodies
