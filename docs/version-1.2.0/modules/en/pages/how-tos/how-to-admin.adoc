@@ -1181,7 +1181,7 @@ image::ui-tools-example.png[UI Tools in action]
 The UI tools consume additional tokens and increase the response time, so you may want to disable some of them (or all) if you prefer a faster and more concise response from the assistant.
 
 [#persistconversations]
-== Persist chat conversations
+== Persist chat conversations (Experimental)
 
 Platform Administrators can persist chat conversations with {short-project-name} by using a PostgreSQL database. By default, conversation persistence is disabled.
 
