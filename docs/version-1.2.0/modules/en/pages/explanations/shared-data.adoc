@@ -61,7 +61,7 @@ To diagnose a failed provisioning plan, the `investigateFailedProvisioningPlanAp
 * The status of the `rancher-system-agent` service.
 * Selected fields of the machine plan secret: checksums, failure count, maximum number of failures, plan revision, plan state, last apply time and probe statuses. The plan itself isn't shared.
 
-{short-project-name} asks the user to confirm before it runs this tool. For more information, see xref:how-tos/how-to-admin.adoc#plan-failure-diagnostics[Diagnose failed provisioning plans].
+{short-project-name} asks the user to confirm before it runs this tool. For more information, see xref:how-tos/how-to-user.adoc#plan-failure-diagnostics[Diagnosing failed provisioning plans].
 
 == Handling Sensitive Information
 

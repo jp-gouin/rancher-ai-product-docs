@@ -785,43 +785,17 @@ For further technical support or advanced configuration, please visit the offici
 --
 ====
 
-[#provisioning-operations]
-== Cluster Provisioning agent operations
+[#provisioning-tools-setup]
+== Configure the Cluster Provisioning agent tools
 
-The built-in **Cluster Provisioning** agent uses the `provisioning` tool set of the Rancher MCP server. It analyzes, creates and scales clusters. It can also diagnose failed provisioning plans, take etcd snapshots and manage the autoscaling of node pools.
+The built-in **Cluster Provisioning** agent uses the `provisioning` tool set of the Rancher MCP server. Some of its tools depend on settings that only an administrator can change. This section describes these settings. For a description of the tools from the user's point of view, see xref:how-tos/how-to-user.adoc#provisioning-operations[Cluster provisioning operations].
 
-{short-project-name} asks the user to confirm the following actions in the chat before it runs them:
+The tools that ask the user for confirmation are listed in the `humanValidationTools` field of the agent configuration. For the default list, see the sample Provisioning `AIAgentConfig` in xref:how-tos/how-to-admin.adoc#multi-agent[Multi Agent configuration]. Tools that modify resources aren't available when the Rancher MCP server runs in read-only mode. For more information, see xref:how-tos/how-to-admin.adoc#mcp-read-only[Rancher MCP read-only mode].
 
-* `createImportedCluster`
-* `scaleClusterNodePool`
-* `createK3kCluster`
-* `investigateFailedProvisioningPlanApplication`
-* `updateNodePoolAutoscaling`
+[#provisioning-toolbox-image]
+=== Configure the toolbox image
 
-These tools are listed in the `humanValidationTools` field of the agent configuration. Tools that modify resources aren't available when the Rancher MCP server runs in read-only mode. For more information, see xref:how-tos/how-to-admin.adoc#mcp-read-only[Rancher MCP read-only mode].
-
-[#plan-failure-diagnostics]
-=== Diagnose failed provisioning plans
-
-When a node of a downstream cluster fails to apply its machine plan, users can ask {short-project-name} to investigate the failure. For example, a user can ask: "Debug the failed plan on the `my-cluster` cluster." The `investigateFailedProvisioningPlanApplication` tool then collects the following data for one node:
-
-* Selected fields of the machine plan secret. These fields are the checksums, failure count, maximum number of failures, plan revision, plan state, last apply time and probe statuses. The tool also explains which checksum it used. It doesn't return the plan itself.
-* The `rancher-system-agent` logs related to the failing plan and the status of the `rancher-system-agent` service. If the machine plan isn't available, the tool returns the most recent `rancher-system-agent` logs instead.
-
-==== How the tool collects node logs
-
-To read the logs, the tool creates a short-lived job in the `cattle-system` namespace of the downstream cluster:
-
-* The job runs on the failing node. It tolerates all taints, so it also runs on nodes that are cordoned or not ready.
-* The container runs as the `root` user and mounts the root file system of the node as read-only. It reads the journal of the `rancher-system-agent` service.
-* The job stops after three minutes, and Kubernetes deletes it 120 seconds after it finishes.
-* The tool waits up to three minutes and 30 seconds for the logs and deletes the job when it's done. If the request is canceled, the job can keep running until it reaches its deadline.
-
-The tool runs with the permissions of the user. The user needs permission to create jobs and to read pods and pod logs in the `cattle-system` namespace of the downstream cluster. The user also needs permission to read the machine plan secret in the local cluster.
-
-==== Configure the toolbox image
-
-The log-gathering job uses the toolbox image that the `mcp.toolboxImage` Helm values define. The default image is `registry.suse.com/bci/bci-init:16.0`:
+To diagnose a failed provisioning plan, the Rancher MCP server runs a log-gathering job on the failing node of the downstream cluster. This job uses the toolbox image that the `mcp.toolboxImage` Helm values define. The default image is `registry.suse.com/bci/bci-init:16.0`:
 
 [source,yaml]
 ----
@@ -831,7 +805,7 @@ mcp:
     tag: 16.0
 ----
 
-The nodes of the downstream clusters must be able to pull this image. The Rancher MCP server registers the plan diagnostics tools only when a toolbox image is configured.
+The nodes of the downstream clusters must be able to pull this image. The Rancher MCP server registers the plan diagnostics tools only when a toolbox image is configured. In an air-gapped environment, publish the toolbox image to your private registry. For more information, see xref:how-tos/how-to-admin.adoc#airgap[Air gap installation].
 
 [IMPORTANT]
 .Toolbox image reference with a system default registry
@@ -841,16 +815,10 @@ When `global.cattle.systemDefaultRegistry` is set, the chart adds this registry 
 To avoid this problem, set `mcp.toolboxImage.repository` to the path of the image in your registry, for example `bci/bci-init`.
 ====
 
-==== Supported clusters
+[#provisioning-imported-day2]
+=== Enable day-2 operations for imported clusters
 
-The plan diagnostics tool supports the following clusters:
-
-* RKE2 and K3s clusters provisioned by Rancher, and custom clusters. The user identifies the node by its CAPI (Cluster API) machine name.
-* Imported clusters with day-2 operations enabled. The user identifies the node by its Kubernetes node name.
-
-The tool doesn't support the local cluster. It also doesn't support hosted clusters, such as AKS (Azure Kubernetes Service), EKS (Amazon Elastic Kubernetes Service) and GKE (Google Kubernetes Engine).
-
-For an imported cluster, day-2 operations must be enabled in Rancher:
+The plan diagnostics tool supports imported clusters only when day-2 operations are enabled in Rancher:
 
 * The `imported-day-2-ops` feature flag is enabled. While this feature flag is disabled, the `imported-cluster-day2-ops-enabled` setting and the `rancher.io/operations-enabled` annotation have no effect.
 * The `imported-cluster-day2-ops-enabled` setting exists.
@@ -858,39 +826,18 @@ For an imported cluster, day-2 operations must be enabled in Rancher:
 
 An annotation set to `false` disables day-2 operations for the cluster, regardless of the setting value.
 
-[#snapshots-autoscaling]
-=== Take etcd snapshots, check resource usage and manage autoscaling
+[#provisioning-autoscaling-flag]
+=== Enable cluster autoscaling
 
-The following tools help users back up clusters and plan their capacity:
+The cluster autoscaler scales node pools only when the `cluster-autoscaling` feature flag is enabled in Rancher. Enable this feature flag before users ask {short-project-name} to manage the autoscaling of node pools.
 
-[cols="1,1,2", options="header"]
-|===
-| Tool | Agent | Requirements and limitations
+[#provisioning-permissions]
+=== Grant permissions for plan diagnostics
 
-| `createClusterSnapshot`
-| Cluster Provisioning
-| Takes an on-demand etcd snapshot of an RKE2 or K3s cluster provisioned by Rancher. The snapshot is taken asynchronously. The local cluster and imported clusters aren't supported.
+The plan diagnostics tool runs with the permissions of the user. To use it, a user needs the following permissions:
 
-| `listClusterSnapshots`
-| Cluster Provisioning
-| Lists the etcd snapshots of an RKE2 or K3s cluster provisioned by Rancher, newest first. For each snapshot, it returns the creation time, node, location, size, status and storage type. The storage type is local or S3.
-
-| `getClusterResourceUsage`
-| Rancher
-| Reports the capacity, allocatable resources, requests and limits for CPU, memory and pods. It reports them for the whole cluster and for each node, with the number of ready nodes and pending pods. The actual usage requires the Kubernetes Metrics Server and permission to read node metrics.
-
-| `getClusterAutoscaling`
-| Cluster Provisioning
-| Reports whether autoscaling is supported, enabled and paused for a cluster. It also reports the state of the cluster autoscaler and the minimum, maximum and current size of each node pool.
-
-| `updateNodePoolAutoscaling`
-| Cluster Provisioning
-| Enables, changes or disables autoscaling for a node pool by setting its minimum and maximum size. The minimum size is at least one node, and the maximum size can't be lower than the minimum size. Autoscaling isn't supported for etcd node pools.
-|===
-
-Autoscaling is only supported for RKE2 and K3s clusters provisioned by Rancher with machine pools. It isn't supported for the local cluster, or for custom, imported or K3k clusters. The cluster autoscaler scales node pools only when the `cluster-autoscaling` feature flag is enabled in Rancher. The autoscaler must also not be paused for the cluster.
-
-The `scaleClusterNodePool` tool doesn't change the size of node pools that the cluster autoscaler manages. To change the size range of these node pools, users ask {short-project-name} to update their autoscaling configuration.
+* Create jobs and read pods and pod logs in the `cattle-system` namespace of the downstream cluster.
+* Read the machine plan secret in the local cluster.
 
 [#model-per-agent]
 == Configure a model per agent
