@@ -2,7 +2,7 @@ include::partial$variables.adoc[]
 
 = How-tos for the Administrator of {project-name}
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-09-04
+:revdate: 2026-12-08
 :page-revdate: {revdate}
 :description: How-tos for the administrator of {project-name}.
 
@@ -17,8 +17,10 @@ To upgrade the `rancher-ai-agent` helm chart, run the following command:
 ----
 helm upgrade rancher-ai-agent --namespace cattle-ai-agent-system \
     oci://registry.suse.com/rancher/charts/rancher-ai-agent \
-    --version 109.0.1+up1.0.2
+    --version <chart-version>
 ----
+
+Replace `<chart-version>` with the chart version to install. To display the latest chart version, run `helm show chart oci://registry.suse.com/rancher/charts/rancher-ai-agent`.
 
 [NOTE]
 ====
@@ -1070,26 +1072,148 @@ helm upgrade --install --namespace cattle-ai-agent-system --create-namespace -f 
 ----
 
 [#airgap]
-== Air Gap installation
+== Air gap installation
 
-Installing {short-project-name} in an air-gapped environment requires pre-fetching the necessary container images and Helm charts before moving them to your private registry and internal repository.
+To install {short-project-name} in an air-gapped environment, mirror the container images to your private registry and download the Helm chart. Then install the chart so that it pulls the images from your private registry.
 
-=== UI Extension
+[#airgap-images]
+=== Images to mirror
 
-The UI extension is part of the official Rancher Prime UI extensions. For detailed instructions on how to manage UI extensions in an air-gapped environment, please refer to the link:https://documentation.suse.com/cloudnative/rancher-manager/v2.13/en/integrations/rancher-extensions.html#_working_with_extensions_in_an_air_gapped_environment[Rancher Extensions Air-Gapped Documentation].
+Mirror the following images to your private registry:
 
-=== Publishing Images and Charts
+[cols="1,2,1", options="header"]
+|===
+| Component | Source image | Helm values
 
-To install the agent and its dependencies, you must follow the link:https://documentation.suse.com/cloudnative/rancher-manager/latest/en/installation-and-upgrade/other-installation-methods/air-gapped/publish-images.html[Official Rancher Air-Gapped Publishing Guide]:
+| AI agent
+| `registry.suse.com/rancher/rancher-ai-agent:<agent-tag>`
+| `aiAgent.image`
 
-You also need to fetch the Helm chart for the agent:
+| Rancher MCP server
+| `registry.suse.com/rancher/rancher-ai-mcp:<mcp-tag>`
+| `mcp.image`
+
+| Toolbox image for the diagnostics of failed provisioning plans
+| `registry.suse.com/bci/bci-init:16.0`
+| `mcp.toolboxImage`
+
+| UI extension catalog
+| `ghcr.io/rancher/ui-extension-rancher-ai-ui:<ui-version>`
+| Not applicable
+|===
+
+The AI agent and the Rancher MCP server run in the local cluster. The toolbox image runs on the nodes of downstream clusters when {short-project-name} diagnoses a failed provisioning plan. These nodes must also be able to pull it.
+
+The AI agent and the Rancher MCP server can have different image tags. To display the image tags of a chart version, run the following command:
 
 [source,bash,subs="attributes+"]
 ----
-helm pull {oci-reg} --version 108.0.0+up1.0.0
+helm show values {oci-reg} --version <chart-version>
 ----
 
-Once these artifacts are available in your internal infrastructure, follow the standard installation procedure using your private registry and internal Helm repository.
+To mirror the images, follow the link:https://documentation.suse.com/cloudnative/rancher-manager/latest/en/installation-and-upgrade/other-installation-methods/air-gapped/publish-images.html[Official Rancher Air-Gapped Publishing Guide].
+
+[#airgap-chart]
+=== Download the Helm chart
+
+On a host with internet access, download the chart of the agent:
+
+. To display the latest chart version, run the following command:
++
+[source,bash,subs="attributes+"]
+----
+helm show chart {oci-reg}
+----
++
+The chart version includes the version of {short-project-name} after `+up`. For example, the chart version `110.0.1+up1.1.1` installs version 1.1.1.
+. Download the chart:
++
+[source,bash,subs="attributes+"]
+----
+helm pull {oci-reg} --version <chart-version>
+----
++
+The command saves the chart as `rancher-ai-agent-<chart-version>.tgz` in the current directory.
+
+Copy the chart archive to a host that can reach the local cluster, or publish it to your internal Helm repository.
+
+[#airgap-install]
+=== Install the chart with a private registry
+
+The chart adds the value of `global.cattle.systemDefaultRegistry` as a prefix to the repositories of all images. If Rancher uses a system default registry, use the same value.
+
+. Create a `values.yaml` file that sets your private registry:
++
+[source,yaml]
+----
+global:
+  cattle:
+    systemDefaultRegistry: "registry.example.com"
+mcp:
+  toolboxImage:
+    repository: bci/bci-init
+----
++
+The default toolbox repository `registry.suse.com/bci/bci-init` already contains a registry name. Therefore, set `mcp.toolboxImage.repository` to the path of the image in your registry.
+With these values, the images are pulled from the following locations:
++
+* `registry.example.com/rancher/rancher-ai-agent:<agent-tag>`
+* `registry.example.com/rancher/rancher-ai-mcp:<mcp-tag>`
+* `registry.example.com/bci/bci-init:16.0`
+. If your registry requires authentication, create a pull secret in the `cattle-ai-agent-system` namespace:
++
+[source,bash]
+----
+kubectl create namespace cattle-ai-agent-system
+kubectl create secret docker-registry my-registry-secret \
+  --namespace cattle-ai-agent-system \
+  --docker-server=registry.example.com \
+  --docker-username=<user> \
+  --docker-password=<password>
+----
++
+Then add the secret to `values.yaml`:
++
+[source,yaml]
+----
+imagePullSecrets:
+  - name: my-registry-secret
+----
+. Add the settings of your LLM provider to `values.yaml`. For more information, see xref:quick-start.adoc[Quick start].
+. Install the chart from the downloaded archive:
++
+[source,bash]
+----
+helm install rancher-ai-agent rancher-ai-agent-<chart-version>.tgz \
+  --namespace cattle-ai-agent-system \
+  --create-namespace \
+  --values values.yaml
+----
+
+The log-gathering job of the toolbox image doesn't use `imagePullSecrets`. Configure the nodes of the downstream clusters so that they can pull the toolbox image from your registry. For example, use the private registry configuration of RKE2 or K3s.
+
+[#airgap-ui-extension]
+=== Install the UI extension
+
+The UI extension is part of the official SUSE Rancher Prime UI extensions, which Rancher provides through the `rancher/ui-plugin-catalog` image. To use this catalog in an air-gapped environment, see the link:https://documentation.suse.com/cloudnative/rancher-manager/latest/en/integrations/rancher-extensions.html#_working_with_extensions_in_an_air_gapped_environment[Rancher Extensions Air-Gapped Documentation].
+
+Alternatively, import the catalog image of the UI extension that you mirrored:
+
+. Click *☰* and select menu:Configuration[Extensions].
+. In the upper-right corner, click *⋮* and select *Manage Extension Catalogs*.
+. Click btn:[Import Extension Catalog].
+. In the *Catalog Image Reference* field, enter the address of the mirrored image, for example `registry.example.com/rancher/ui-extension-rancher-ai-ui:<ui-version>`.
+. If the image is private, select the registry secret in the *Pull Secrets* list. Create this secret in the `cattle-ui-plugin-system` namespace beforehand.
+. Click btn:[Load].
+. On the *Extensions* page, select the *Available* tab and click btn:[Reload].
+. Find the AI Assistant extension and click btn:[Install].
+
+[#airgap-llm]
+=== Connect to the LLM provider
+
+The AI agent must reach the endpoint of your LLM provider. If the cluster reaches external endpoints through a proxy, configure the proxy settings of the chart. For more information, see xref:how-tos/how-to-admin.adoc#http-proxy[Configure a global HTTP proxy].
+
+To keep all traffic in your network, use a self-hosted model. For more information, see xref:how-tos/how-to-admin.adoc#ollama[Configure Ollama provider] or xref:how-tos/how-to-admin.adoc#generic-provider[Configure a Generic (OpenAI-compatible) provider].
 
 [#http-proxy]
 == Configure a global HTTP proxy
