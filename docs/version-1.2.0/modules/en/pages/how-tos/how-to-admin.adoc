@@ -1179,7 +1179,7 @@ Then add the secret to `values.yaml`:
 imagePullSecrets:
   - name: my-registry-secret
 ----
-. Add the settings of your LLM provider to `values.yaml`. For more information, see xref:quick-start.adoc[Quick start].
+. Add the settings of your LLM provider to `values.yaml`. For more information, see <<install-helm,Install {short-project-name} using Helm>>.
 . Install the chart from the downloaded archive:
 +
 [source,bash]
