@@ -2,7 +2,7 @@ include::partial$variables.adoc[]
 
 = Quick start
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-09-04
+:revdate: 2026-12-08
 :page-revdate: {revdate}
 :description: Getting started with {project-name}, installing the {project-name} stack and taking care of prerequisites and authentication.
 
@@ -14,11 +14,12 @@ by referring to xref:/how-tos/how-to-admin.adoc[How-tos for Admin].
 
 The current version of the AI Assistant requires the following components:
 
-* https://helm.sh/docs/[Helm installed]
+* https://helm.sh/docs/[Helm installed] (only for the manual installation with Helm)
 * Rancher Prime/Community Manager 2.13 or above
 
 Make sure you have the rights to deploy CRD (cluster_admin) on the host
 cluster.
+To install the agent from the Rancher UI, you must be logged in as a Rancher administrator.
 
 == Technical Requirements
 
@@ -85,6 +86,14 @@ Installation of {short-project-name} is a two step process:
 * Deploy the agent and the MCP via the provided Helm chart.
 * Deploy the Rancher UI extension.
 
+You can deploy the agent and the MCP in one of the following ways:
+
+* *Manually with Helm*: Install the chart with the Helm CLI, then install the UI extension.
+Refer to <<install-agent-helm>> and <<install-ui-extension>>.
+* *From the Rancher UI*: Install the UI extension first, then let {short-project-name} install and configure the agent for you.
+Refer to <<install-ui-extension>> and <<install-agent-ui>>.
+
+[#install-agent-helm]
 === Install the Agent and the MCP on the local cluster
 
 . Create a `values.yaml` file setting (for Ollama):
@@ -115,7 +124,10 @@ helm install rancher-ai-agent \
   -f values.yaml {oci-reg}
 ----
 
+[#install-ui-extension]
 === Install the UI extension
+
+If you plan to install the agent from the Rancher UI, install the UI extension first.
 
 Open the Rancher Manager UI and navigate to the 'Extensions' page.
 
@@ -140,3 +152,42 @@ image::config-repo-install.png[Select a version or use the latest.]
 +
 . Once the extension has finished installing, click the 'Reload' button that
   appears at the top of the page.
+
+[#install-agent-ui]
+=== Install the agent and the MCP from the Rancher UI
+
+When the UI extension is installed but the agent chart is not, {short-project-name} offers a guided installation in the chat panel.
+The guided installation replaces the Helm commands in <<install-agent-helm>>.
+Only Rancher administrators who can create cluster repositories and apps can use it.
+
+. Start the installation in one of the following ways:
+** Open the chat by clicking the *Liz icon* image:liz-button.png[Liz button, width=48], then click btn:[Install AI Agent].
+** Navigate to menu:Global Settings[AI Assistant].
+The page shows *The AI Assistant configuration is not ready yet*.
+Click btn:[Install AI Agent] to open the chat and start the installation.
+
++
+The chat shows the *Set up the AI Assistant* checklist.
+While the installation runs, the chat header is read-only.
+. *Add the Rancher AI repository*: If no cluster repository points to `{oci-reg}` yet, {short-project-name} creates the `rancher-ai` cluster repository.
+It then waits until the repository is downloaded.
+. *Install the AI Agent*: Optionally, click btn:[Edit Values] to review or change the Helm values of the chart.
+Then click btn:[Install].
++
+{short-project-name} installs the chart in the `cattle-ai-agent-system` namespace.
+It then waits until the agent pods are running.
++
+The guided installation sets `plan.enabled` and `planApproval.enabled` to `true`, so multi-step planning is enabled and plans require approval.
+Both values are `false` in the chart defaults.
+To keep the chart defaults, set both values to `false` in btn:[Edit Values] before you click btn:[Install].
+. *Configure the AI Assistant*: Click btn:[Configure AI Assistant] to open the menu:Global Settings[AI Assistant] page.
+Select the LLM provider and the model, then click btn:[Apply].
+For the provider-specific settings, refer to xref:/how-tos/how-to-admin.adoc[How-tos for the Administrator].
+. *Apply Configurations*: {short-project-name} waits until the agent is redeployed with the new configuration.
+. When all steps are completed, click btn:[Start chatting].
+
+If you close the chat during the installation, {short-project-name} shows a notification on the Liz icon.
+It notifies you when a step needs your action, when a step fails and when the installation is completed.
+
+If a step fails, the checklist shows the error and a button to retry the step.
+Refer to xref:/reference/troubleshooting.adoc#guided-installation[Troubleshooting the guided installation].
