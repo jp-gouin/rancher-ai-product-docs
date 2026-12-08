@@ -8,7 +8,8 @@ include::partial$variables.adoc[]
 
 This quick start explains how to install {short-project-name} from the Rancher UI.
 You install the UI extension, then {short-project-name} guides you through the installation and configuration of the agent.
-To install the agent with the Helm CLI instead, refer to xref:/how-tos/how-to-admin.adoc#install-helm[Install {short-project-name} using Helm].
+To install the agent with the Helm CLI instead, see xref:how-tos/how-to-admin.adoc#install-helm[Install {short-project-name} using Helm].
+In an air-gapped environment, you can't use the guided installation. For more information, see xref:how-tos/how-to-admin.adoc#airgap[Air gap installation].
 
 == Prerequisites
 
