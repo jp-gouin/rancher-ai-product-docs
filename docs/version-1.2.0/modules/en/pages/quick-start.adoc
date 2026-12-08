@@ -4,35 +4,27 @@ include::partial$variables.adoc[]
 :page-languages: [en, de, es, fr, ja, pt, zh]
 :revdate: 2026-12-08
 :page-revdate: {revdate}
-:description: Getting started with {project-name}, installing the {project-name} stack and taking care of prerequisites and authentication.
+:description: Install {project-name} from the Rancher UI with the UI extension and the guided agent installation, and review the LLM requirements
 
-This quick start explains how to use Ollama to provide LLM capabilities to
-{short-project-name}. You can switch providers after the initial installation
-by referring to xref:/how-tos/how-to-admin.adoc[How-tos for Admin].
+This quick start explains how to install {short-project-name} from the Rancher UI.
+You install the UI extension, then {short-project-name} guides you through the installation and configuration of the agent.
+To install the agent with the Helm CLI instead, refer to xref:/how-tos/how-to-admin.adoc#install-helm[Install {short-project-name} using Helm].
 
 == Prerequisites
 
 The current version of the AI Assistant requires the following components:
 
-* https://helm.sh/docs/[Helm installed] (only for the manual installation with Helm)
-* Rancher Prime/Community Manager 2.13 or above
+* SUSE Rancher Prime or Rancher Manager 2.13 or later
+* An LLM provider that meets the requirements in <<technical-requirements>>
 
-Make sure you have the rights to deploy CRD (cluster_admin) on the host
-cluster.
-To install the agent from the Rancher UI, you must be logged in as a Rancher administrator.
+You must be logged in to Rancher as an administrator who can create cluster repositories and apps.
 
-== Technical Requirements
+[#technical-requirements]
+== Technical requirements
 
-Here is a table of the supported AI components and their requirements.
-
-[NOTE]
-====
-
-You only need to meet the requirements for the specific components you intend
-to run. Requirements will vary based on the specific large language model (LLM)
-you choose to deploy.
-
-====
+The following table lists the supported LLM models and their requirements.
+You only need to meet the requirements of the components that you plan to run.
+The requirements depend on the large language model (LLM) that you deploy.
 
 [cols="1,1,1", options="header"]
 |===
@@ -40,12 +32,12 @@ you choose to deploy.
 
 | https://ollama.com/library/gpt-oss[gpt-oss:20b]
 | Ollama installed
-| NVIDIA RTX A5000, NVIDIA RTX 4090 or similar (Minimum 24Gb VRAM)
+| NVIDIA RTX A5000, NVIDIA RTX 4090 or similar (minimum 24 GB VRAM)
 
 
 | https://ollama.com/library/gpt-oss[gpt-oss:120b]
 | Ollama installed
-| NVIDIA A100 or similar (Minimum 80Gb VRAM)
+| NVIDIA A100 or similar (minimum 80 GB VRAM)
 
 | Gemini
 | Google Workplace Account
@@ -64,101 +56,46 @@ you choose to deploy.
 | N/A
 |===
 
-[IMPORTANT]
-====
-
 The list of tested models is available in the xref:/explanations/models.adoc[Models] documentation.
 
-====
-
 [IMPORTANT]
 ====
 
-If you run your own Ollama, please make sure to have at least `gpt-oss:20b` for
-the local model. Consult https://ollama.com/library[Ollama documentation] on how to pull models.
+If you run your own Ollama, make sure that at least `gpt-oss:20b` is available as the local model.
+For information about pulling models, refer to the https://ollama.com/library[Ollama documentation].
 
 ====
 
 == Install {project-name}
 
-Installation of {short-project-name} is a two step process:
+Installation of {short-project-name} from the Rancher UI is a two-step process:
 
-* Deploy the agent and the MCP via the provided Helm chart.
-* Deploy the Rancher UI extension.
-
-You can deploy the agent and the MCP in one of the following ways:
-
-* *Manually with Helm*: Install the chart with the Helm CLI, then install the UI extension.
-Refer to <<install-agent-helm>> and <<install-ui-extension>>.
-* *From the Rancher UI*: Install the UI extension first, then let {short-project-name} install and configure the agent for you.
-Refer to <<install-ui-extension>> and <<install-agent-ui>>.
-
-[#install-agent-helm]
-=== Install the Agent and the MCP on the local cluster
-
-. Create a `values.yaml` file setting (for Ollama):
-+
-[source,yaml]
-----
-ollamaLlmModel: "gpt-oss:20b"
-ollamaUrl: "http://ollama:11434"
-activeLlm: "ollama"
-----
-+
-For other LLM providers, see the https://github.com/rancher/rancher-ai-agent/blob/main/chart/agent/values.yaml[chart's default `values.yaml`] for all available settings.
-+
-[NOTE]
-====
-
-You can change later those settings and providers in Rancher’s “Global Settings
--> AI Assistant tabs”
-
-====
-. Install the rancher-ai-agent chart
-+
-[source,bash,subs="attributes+"]
-----
-helm install rancher-ai-agent \
-  --namespace cattle-ai-agent-system \
-  --create-namespace \
-  -f values.yaml {oci-reg}
-----
+. <<install-ui-extension>>.
+. <<install-agent-ui>>.
 
 [#install-ui-extension]
 === Install the UI extension
 
-If you plan to install the agent from the Rancher UI, install the UI extension first.
-
-Open the Rancher Manager UI and navigate to the 'Extensions' page.
-
-. On Rancher Manager, click on Extension in the menu bar.
+. In the Rancher UI, click *Extensions* in the menu bar.
 +
 image::menubar-extension.png[Extension button in menu bar]
-+
-. Use the three-dot menu in the upper right and select 'Add Rancher Repositories'.
+. In the upper right, click the three-dot menu and select *Add Rancher Repositories*.
 +
 image::rancher-repositories.png[Menu to manage Rancher Repositories]
-+
-. Select  'Add Official Rancher Extensions Repository' to add the repository.
+. Select *Add Official Rancher Extensions Repository*.
 +
 image::add-extensions-repositories.png[Add Official Rancher Repository]
-+
-. Click  'Add'.
-+
-. Find the AI Assistant card and click 'Install'.
-. Select a version (or use the latest by default) and click 'Install'.
+. Click btn:[Add].
+. On the *AI Assistant* card, click btn:[Install].
+. Select a version or keep the latest version, then click btn:[Install].
 +
 image::config-repo-install.png[Select a version or use the latest.]
-+
-. Once the extension has finished installing, click the 'Reload' button that
-  appears at the top of the page.
+. When the installation is complete, click btn:[Reload] at the top of the page.
 
 [#install-agent-ui]
 === Install the agent and the MCP from the Rancher UI
 
 When the UI extension is installed but the agent chart is not, {short-project-name} offers a guided installation in the chat panel.
-The guided installation replaces the Helm commands in <<install-agent-helm>>.
-Only Rancher administrators who can create cluster repositories and apps can use it.
 
 . Start the installation in one of the following ways:
 ** Open the chat by clicking the *Liz icon* image:liz-button.png[Liz button, width=48], then click btn:[Install AI Agent].
