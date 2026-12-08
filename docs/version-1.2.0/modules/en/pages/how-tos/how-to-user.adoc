@@ -57,6 +57,8 @@ The history panel lists your previous conversations. To find a conversation more
 . To open the history panel, click the *☰* menu icon next to the {short-project-name} title in the chat panel header.
 . Under *Previous Chats*, hover over the conversation that you want to rename.
 . Click the *⋮* icon next to the conversation name and select *Rename Chat*.
++
+image::chat-rename-menu.png[History panel with the Rename Chat and Delete Chat menu of a conversation., width="40%", align="center"]
 . Enter the new name. The name can contain up to 64 characters.
 . To save the name, press kbd:[Enter] or click outside the field. To discard the change, press kbd:[Esc].
 
@@ -68,6 +70,8 @@ The same menu also contains *Delete Chat*, which deletes the conversation after 
 === Stopping a response
 
 While {short-project-name} is responding, the btn:[Send] button in the prompt field changes to a btn:[Stop] button. You can type your next prompt, but you cannot send it until the current response is complete or stopped.
+
+image::chat-stop-button.png[Prompt field with the Stop button displayed while a response is in progress., width="50%", align="center"]
 
 To stop a response, click btn:[Stop]. {short-project-name} cancels the current request immediately, including any work delegated to specialized agents. The chat then displays the message `You stopped the previous response.`
 
@@ -95,6 +99,8 @@ Some LLM providers do not report token usage. In this case, {short-project-name}
 == Setting chat preferences
 
 You can adjust the behavior of the chat panel from the chat menu, which is the *⋮* icon in the header of the chat panel. These preferences apply to your user only and are stored in the local storage of your browser. If you use another browser or clear the browser data, the default values apply.
+
+image::chat-menu.png[Chat menu with the Turn Auto-Scroll OFF option., width="50%", align="center"]
 
 [#auto-scroll]
 === Turning auto-scroll on or off
