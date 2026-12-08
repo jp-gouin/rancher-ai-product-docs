@@ -2,7 +2,7 @@ include::partial$variables.adoc[]
 
 = How-tos for the Administrator of {project-name}
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-09-04
+:revdate: 2026-12-08
 :page-revdate: {revdate}
 :description: How-tos for the administrator of {project-name}.
 
@@ -847,7 +847,7 @@ If you are using Server-Sent Events (SSE), please switch to a streamable HTTP co
 |===
 | Field | Description
 | **Name** | The identifying name for your Agent.
-| **Agent Profile** | A clear summary of the Agent's purpose. **Include example prompts**, as {short-project-name} uses this description to route user requests to the correct Agent.
+| **Agent Profile** | A clear summary of the Agent's purpose. **Include example prompts**, as {short-project-name} uses this description to route user requests to the correct Agent when users select *Adaptive Agent(s) Selection* in the chat.
 | **Endpoint** | The accessible URL of your MCP server +
 **Note**: The server must support Streamable HTTP.
 | **Authentication Type** | Choose the authentication method used to reach your MCP server: **Rancher Authentication** (internal), **Basic Authentication**, **OAuth2 authentication**, **Custom Headers authentication**, or **None**. +
@@ -1155,6 +1155,18 @@ The admins can control which UI Tools are available in the chat interface throug
 4. Changes take effect immediately.
 
 image::ui-tools-settings.png[UI Tools settings]
+
+[#ui-tools-details]
+To learn what a UI tool does before you enable or disable it, click the tool card in the **UI Tools** section. A details panel opens on the side of the page and displays the following information:
+
+* The name, description, category and revision of the tool.
+* **Detail**: An explanation of what the tool does.
+* **Usage**: An explanation of how users interact with the tool in the chat.
+* Preview screenshots of the tool in the chat. Click a screenshot to open it at full size in a new browser tab.
+
+The preview screenshots are downloaded from the `rancher/rancher-ai-ui` GitHub repository. If your browser cannot reach GitHub, for example, in an air-gapped environment, the panel displays `Preview unavailable` instead of the screenshots.
+
+To close the details panel, click the close icon, click outside the panel or press kbd:[Esc].
 
 **UI Tools in action: Suggestions (Quick Actions) and Explore (View Pods)**
 

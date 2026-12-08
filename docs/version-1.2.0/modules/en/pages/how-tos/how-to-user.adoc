@@ -2,7 +2,7 @@ include::partial$variables.adoc[]
 
 = Interacting with Liz (AI Assistant)
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-09-04
+:revdate: 2026-12-08
 :page-revdate: {revdate}
 :description: Learn how to use Liz, the AI assistant in {project-name}, to troubleshoot resources and manage workloads.
 
@@ -51,7 +51,7 @@ image:download.png[Download button, width="50%"]
 
 [#manual-agent-selection]
 == Switching Agents
-By default, Liz uses "Smart Routing" to send your request to the best specialized agent (e.g., a Security Agent for vulnerabilities). 
+When more than one AI agent is available to you, Liz uses *Adaptive Agent(s) Selection* by default. In this mode, Liz automatically sends your request to the most suitable specialized agents based on your configuration and environment. For example, Liz sends questions about vulnerabilities to a Security Agent.
 
 If you want to talk to a specific agent manually:
 
@@ -59,9 +59,11 @@ If you want to talk to a specific agent manually:
 +
 image:multi-agent-selection.png[Agent selection button, width="50%"]
 
-. Choose the desired agent from the list.
+. Select the desired agent from the list.
 
-NOTE: If Liz notices you frequently using the same agent, it may suggest switching to manual mode for that session.
+To return to automatic selection, select *Adaptive Agent(s) Selection* from the list.
+
+NOTE: Adaptive selection can take longer to respond than manual selection. If Liz selects the same agent for several consecutive prompts in adaptive mode, it suggests switching to manual agent selection.
 
 [#prompt-examples]
 == Example Prompts to Try
