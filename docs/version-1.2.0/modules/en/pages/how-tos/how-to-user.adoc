@@ -49,6 +49,21 @@ image:conversation.png[New Chat button, width="50%"]
 
 image:download.png[Download button, width="50%"]
 
+[#rename-conversation]
+=== Renaming a conversation
+
+The history panel lists your previous conversations. To find a conversation more easily, give it a descriptive name.
+
+. To open the history panel, click the *☰* menu icon next to the {short-project-name} title in the chat panel header.
+. Under *Previous Chats*, hover over the conversation that you want to rename.
+. Click the *⋮* icon next to the conversation name and select *Rename Chat*.
+. Enter the new name. The name can contain up to 64 characters.
+. To save the name, press kbd:[Enter] or click outside the field. To discard the change, press kbd:[Esc].
+
+{short-project-name} removes leading and trailing spaces from the name. If the new name is empty or unchanged, the conversation keeps its previous name.
+
+The same menu also contains *Delete Chat*, which deletes the conversation after you confirm. You cannot undo the deletion.
+
 [#stop-response]
 === Stopping a response
 
