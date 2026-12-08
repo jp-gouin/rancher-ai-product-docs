@@ -846,6 +846,8 @@ Both options are disabled by default in the Helm chart. The guided installation 
 . Optionally, select *Require manual approval before executing a multi-step plan*. This option is displayed only when multi-step planning is enabled.
 . Click btn:[Apply]. The agent restarts, which can take a few seconds.
 
+image::multi-step-planning-settings.png[Multi-Step Planning options in the Chat section of the AI Assistant settings., align="center"]
+
 === Configure multi-step planning via the Helm chart
 
 Use the following Helm values to enable multi-step planning and plan approval:

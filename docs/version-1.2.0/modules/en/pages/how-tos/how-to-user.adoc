@@ -75,12 +75,16 @@ Multi-step planning works only when *Adaptive Agent(s) Selection* is selected in
 
 When Liz creates a plan, the chat displays a plan card. The card lists the tasks in their execution order, together with the agent assigned to each task. Liz runs the tasks one after the other and passes the results of each completed task to the next ones. The card shows a progress bar and the status of each task.
 
+image::plan-progress.png[Plan card that lists three tasks with their assigned agents and a progress bar., width="50%", align="center"]
+
 When all tasks are complete, the card shows *All tasks have been completed*. Liz then replies with a single answer that combines the results of all tasks.
 
 During a plan, an agent can still ask you for more information or for a confirmation before it modifies your environment. The plan pauses until you reply. For more information about confirmations, see xref:how-tos/how-to-user.adoc#user-confirmation[Confirming Actions].
 
 [#plan-approval]
 === Reviewing and approving a plan
+
+image::plan-approval.png[Plan card awaiting approval with the Cancel and Start Execution buttons., width="50%", align="center"]
 
 If your administrator requires plan approval, the plan card shows *Awaiting approval to execute the following tasks* and no task runs until you decide. You can do the following:
 
