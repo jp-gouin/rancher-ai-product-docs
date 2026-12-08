@@ -2,7 +2,7 @@ include::partial$variables.adoc[]
 
 = How-tos for the Administrator of {project-name}
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-09-04
+:revdate: 2026-12-08
 :page-revdate: {revdate}
 :description: How-tos for the administrator of {project-name}.
 
@@ -111,6 +111,66 @@ Restart the rancher-ai-agent:
 ----
 kubectl rollout restart deployment -n cattle-ai-agent-system rancher-ai-agent
 ----
+
+[#openai-custom-ca]
+=== Trust a custom CA for the OpenAI endpoint
+
+The agent can reach the OpenAI endpoint through a server whose certificate is signed by a private or self-signed CA (certificate authority).
+An example is a TLS-inspecting proxy.
+In this case, requests fail with a `CERTIFICATE_VERIFY_FAILED` error.
+To fix this error, store the CA certificate in a secret and reference it from the Helm values.
+The agent trusts this CA in addition to the system CAs.
+
+[IMPORTANT]
+.Supported provider
+====
+The custom CA only applies to the OpenAI provider (`activeLlm: "openai"`), including when `openaiUrl` is set.
+The agent ignores the custom CA for the Custom provider (`activeLlm: "generic-openai"`), so requests to an endpoint with a private CA still fail.
+For more information about the Custom provider, see xref:how-tos/how-to-admin.adoc#generic-provider[Configure a Generic (OpenAI-compatible) provider].
+
+You can only configure the custom CA through the Helm chart, not in the menu:Global Settings[AI Assistant] tab.
+====
+
+. Create a secret in the `cattle-ai-agent-system` namespace of the **local** cluster.
+The secret contains the PEM-encoded CA certificate:
++
+[source,bash]
+----
+kubectl create secret generic openai-ca \
+  --namespace cattle-ai-agent-system \
+  --from-file=ca.crt=my-ca.crt
+----
+. Add the `openaiCaSecret` section to the OpenAI Helm values in your `values.yaml`.
+The `key` field is the secret key that holds the CA certificate.
+It defaults to `ca.crt`.
++
+[source,yaml]
+----
+activeLlm: "openai"
+openaiCaSecret:
+  name: "openai-ca"
+  key: "ca.crt"
+----
+. Update the chart:
++
+[source,bash,subs="attributes+"]
+----
+helm upgrade --install --namespace cattle-ai-agent-system --create-namespace \
+  --values values.yaml rancher-ai-agent {oci-reg}
+----
+. Restart the rancher-ai-agent:
++
+[source,bash]
+----
+kubectl rollout restart deployment --namespace cattle-ai-agent-system \
+  rancher-ai-agent
+----
+
+The agent loads the CA certificate once and keeps it in memory.
+If you update the secret later, restart the rancher-ai-agent to load the new certificate.
+
+The agent might fail to read the secret, or the secret might not contain the configured key.
+In both cases, the agent logs the error `Failed to load OpenAI CA cert from secret` and only trusts the system CAs.
 
 [#gemini]
 == Configure Gemini provider
