@@ -2,7 +2,7 @@ include::partial$variables.adoc[]
 
 = Interacting with Liz (AI Assistant)
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-09-04
+:revdate: 2026-12-08
 :page-revdate: {revdate}
 :description: Learn how to use Liz, the AI assistant in {project-name}, to troubleshoot resources and manage workloads.
 
@@ -77,5 +77,9 @@ Not sure where to start? Try asking Liz these questions:
 | *Navigation* | "What is the meaning of this status?" | *Context Logic* (interprets resource status from the UI)
 | *Troubleshooting* | "The application is slow; find the root cause." | *SUSE Observability Agent* (analyzes metrics and logs)
 | *Skills up* | "How do I install a helm chart in Rancher?" | *Knowledge * (provides documentation sources)
-| *Provisioning* | "Analyze the cluster and troubleshoot any problems." | *Rancher-Provisioning Agent* (checks infrastructure health)
+| *Provisioning* | "Analyze the cluster and troubleshoot any problems." | *Cluster Provisioning Agent* (checks infrastructure health)
+| *Provisioning* | "Debug the failed plan on the `my-cluster` cluster." | *Cluster Provisioning Agent* (collects the `rancher-system-agent` logs and machine plan status of the failing node, after you confirm)
+| *Backup* | "Take an etcd snapshot of `my-cluster` before I upgrade it." | *Cluster Provisioning Agent* (requests an etcd snapshot and lists the snapshots of the cluster)
+| *Capacity* | "Check the resource usage of `my-cluster`. Does it need more nodes?" | *Rancher Agent* (reports requests, limits and actual usage for the cluster and each node)
+| *Autoscaling* | "Enable autoscaling for the `worker` node pool of `my-cluster` with 2 to 5 nodes." | *Cluster Provisioning Agent* (checks the autoscaling configuration and updates the node pool, after you confirm)
 |===
