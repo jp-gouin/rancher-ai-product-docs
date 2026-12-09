@@ -9,7 +9,7 @@ include::partial$variables.adoc[]
 The following models are tested against the Rancher AI Agent and the Rancher MCP server using a curated list of prompts to validate the integration.
 
 .Validated models by provider
-[#validated-models-table,cols="1,3",options="header"]
+[cols="1,3",options="header"]
 |===
 | Provider | Validated models
 
@@ -32,7 +32,7 @@ a| * `gpt-6-astra`
 * `gpt-5.4`
 
 | Ollama
-a| * `qwen3.8`
+a| * `qwen3.8:27b`
 * `gemma4:26b`
 * `gpt-oss:20b`
 * `gpt-oss:120b`
