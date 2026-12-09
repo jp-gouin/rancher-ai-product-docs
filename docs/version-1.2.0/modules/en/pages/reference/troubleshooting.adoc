@@ -105,15 +105,21 @@ Custom agents that you add later are not included automatically.
 
 For more information, see xref:how-tos/how-to-admin.adoc#rbac-restrict-agents[Restrict access to specific agents].
 
-If {short-project-name} cannot verify the permissions of the user with Rancher, the user cannot access any agent.
+If {short-project-name} cannot use Rancher to verify the permissions of the user, the user cannot access any agent.
 In this case, the chat displays one of the following messages instead:
 
-* `Unable to verify your permissions with Rancher right now. Please try again shortly or contact your administrator.`
+* The following message means that {short-project-name} cannot get the list of accessible agents from Rancher:
 +
-{short-project-name} could not get the list of accessible agents from Rancher.
+----
+Unable to verify your permissions with Rancher right now. Please try again shortly or contact your administrator.
+----
++
 Check the `rancher-ai-agent` logs for `RBAC resolution failed` errors.
 Make sure that the agent can connect to the Rancher server URL.
-* `Unable to determine your identity from the Rancher session. Please sign in to Rancher again and retry.`
+* The following message means that the request does not include a valid Rancher session:
 +
-The request does not include a valid Rancher session.
-Log in to Rancher again.
+----
+Unable to determine your identity from the Rancher session. Please sign in to Rancher again and retry.
+----
++
+Sign in to Rancher again.
