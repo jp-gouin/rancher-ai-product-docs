@@ -87,7 +87,7 @@ Not sure where to start? Try asking Liz these questions:
 [#provisioning-operations]
 == Cluster provisioning operations
 
-The built-in *Cluster Provisioning* agent analyzes, creates and scales clusters. It can also diagnose failed provisioning plans, take etcd snapshots and manage the autoscaling of node pools. Some of these tools depend on settings that your administrator configures. For more information, see xref:how-tos/how-to-admin.adoc#provisioning-tools-setup[Configure the Cluster Provisioning agent tools].
+The built-in *Cluster Provisioning Agent* analyzes, creates and scales clusters. It can also diagnose failed provisioning plans, take etcd snapshots and manage the autoscaling of node pools. Some of these tools depend on settings that your administrator configures, such as read-only mode, and some need specific permissions. For more information, see xref:how-tos/how-to-admin.adoc#provisioning-tools-setup[Configure the Cluster Provisioning Agent tools].
 
 Liz asks you to confirm the following actions before it runs them:
 
@@ -97,7 +97,7 @@ Liz asks you to confirm the following actions before it runs them:
 * `investigateFailedProvisioningPlanApplication`
 * `updateNodePoolAutoscaling`
 
-For more information, see xref:how-tos/how-to-user.adoc#user-confirmation[Confirming Actions]. Tools that modify resources aren't available when the Rancher MCP server runs in read-only mode.
+For more information, see xref:how-tos/how-to-user.adoc#user-confirmation[Confirming Actions].
 
 [#plan-failure-diagnostics]
 === Diagnosing failed provisioning plans
@@ -118,44 +118,59 @@ To read the logs, the tool creates a short-lived job in the `cattle-system` name
 * The job stops after three minutes, and Kubernetes deletes it 120 seconds after it finishes.
 * The tool waits up to three minutes and 30 seconds for the logs and deletes the job when it's done. If the request is canceled, the job can keep running until it reaches its deadline.
 
-The tool runs with your permissions. You need permission to create jobs and to read pods and pod logs in the `cattle-system` namespace of the downstream cluster. You also need permission to read the machine plan secret in the local cluster.
+The tool runs with your permissions. For the permissions that you need, see xref:how-tos/how-to-admin.adoc#provisioning-permissions[Permissions for plan diagnostics].
 
 ==== Supported clusters
 
 The plan diagnostics tool supports the following clusters:
 
-* RKE2 and K3s clusters provisioned by Rancher, and custom clusters. Identify the node by its CAPI (Cluster API) machine name.
+* RKE2 and K3s clusters provisioned by Rancher, and custom clusters. Identify the node by its Cluster API (CAPI) machine name.
 * Imported clusters with day-2 operations enabled. Identify the node by its Kubernetes node name. Your administrator enables day-2 operations in Rancher. For more information, see xref:how-tos/how-to-admin.adoc#provisioning-imported-day2[Enable day-2 operations for imported clusters].
 
-The tool doesn't support the local cluster. It also doesn't support hosted clusters, such as AKS (Azure Kubernetes Service), EKS (Amazon Elastic Kubernetes Service) and GKE (Google Kubernetes Engine).
+The tool doesn't support the local cluster. It also doesn't support hosted clusters, such as Azure Kubernetes Service (AKS), Amazon Elastic Kubernetes Service (EKS) and Google Kubernetes Engine (GKE).
 
-[#snapshots-autoscaling]
-=== Taking etcd snapshots, checking resource usage and managing autoscaling
+[#etcd-snapshots]
+=== Taking etcd snapshots
 
-The following tools help you back up clusters and plan their capacity:
+The *Cluster Provisioning Agent* takes and lists etcd snapshots of RKE2 and K3s clusters provisioned by Rancher. For example, ask: "Take an etcd snapshot of `my-cluster` before I upgrade it." The local cluster and imported clusters aren't supported.
 
-[cols="1,1,2", options="header"]
+[cols="1,3", options="header"]
 |===
-| Tool | Agent | Requirements and limitations
+| Tool | Description
 
 | `createClusterSnapshot`
-| Cluster Provisioning
-| Takes an on-demand etcd snapshot of an RKE2 or K3s cluster provisioned by Rancher. The snapshot is taken asynchronously. The local cluster and imported clusters aren't supported.
+| Takes an on-demand etcd snapshot of the cluster. The snapshot is taken asynchronously.
 
 | `listClusterSnapshots`
-| Cluster Provisioning
-| Lists the etcd snapshots of an RKE2 or K3s cluster provisioned by Rancher, newest first. For each snapshot, it returns the creation time, node, location, size, status and storage type. The storage type is local or S3.
+| Lists the etcd snapshots of the cluster, newest first. For each snapshot, it returns the creation time, node, location, size, status and storage type. The storage type is local or S3.
+|===
+
+[#resource-usage]
+=== Checking resource usage
+
+The *Rancher Agent* reports the resource usage of a cluster to help you plan its capacity. For example, ask: "Check the resource usage of `my-cluster`. Does it need more nodes?"
+
+[cols="1,3", options="header"]
+|===
+| Tool | Description and requirements
 
 | `getClusterResourceUsage`
-| Rancher
 | Reports the capacity, allocatable resources, requests and limits for CPU, memory and pods. It reports them for the whole cluster and for each node, with the number of ready nodes and pending pods. The actual usage requires the Kubernetes Metrics Server and permission to read node metrics.
+|===
+
+[#autoscaling]
+=== Managing autoscaling
+
+The *Cluster Provisioning Agent* checks and changes the autoscaling configuration of node pools. For example, ask: "Enable autoscaling for the `worker` node pool of `my-cluster` with 2 to 5 nodes."
+
+[cols="1,3", options="header"]
+|===
+| Tool | Description and limitations
 
 | `getClusterAutoscaling`
-| Cluster Provisioning
 | Reports whether autoscaling is supported, enabled and paused for a cluster. It also reports the state of the cluster autoscaler and the minimum, maximum and current size of each node pool.
 
 | `updateNodePoolAutoscaling`
-| Cluster Provisioning
 | Enables, changes or disables autoscaling for a node pool by setting its minimum and maximum size. The minimum size is at least one node, and the maximum size can't be lower than the minimum size. Autoscaling isn't supported for etcd node pools.
 |===
 

@@ -786,9 +786,9 @@ For further technical support or advanced configuration, please visit the offici
 ====
 
 [#provisioning-tools-setup]
-== Configure the Cluster Provisioning agent tools
+== Configure the Cluster Provisioning Agent tools
 
-The built-in **Cluster Provisioning** agent uses the `provisioning` tool set of the Rancher MCP server. Some of its tools depend on settings that only an administrator can change. This section describes these settings. For a description of the tools from the user's point of view, see xref:how-tos/how-to-user.adoc#provisioning-operations[Cluster provisioning operations].
+The built-in *Cluster Provisioning Agent* uses the `provisioning` tool set of the Rancher Model Context Protocol (MCP) server. Some of its tools depend on settings that only an administrator can change. This section describes these settings. For a description of the tools from the user's point of view, see xref:how-tos/how-to-user.adoc#provisioning-operations[Cluster provisioning operations].
 
 The tools that ask the user for confirmation are listed in the `humanValidationTools` field of the agent configuration. For the default list, see the sample Provisioning `AIAgentConfig` in xref:how-tos/how-to-admin.adoc#multi-agent[Multi Agent configuration]. Tools that modify resources aren't available when the Rancher MCP server runs in read-only mode. For more information, see xref:how-tos/how-to-admin.adoc#mcp-read-only[Rancher MCP read-only mode].
 
@@ -802,7 +802,7 @@ To diagnose a failed provisioning plan, the Rancher MCP server runs a log-gather
 mcp:
   toolboxImage:
     repository: registry.suse.com/bci/bci-init
-    tag: 16.0
+    tag: "16.0"
 ----
 
 The nodes of the downstream clusters must be able to pull this image. The Rancher MCP server registers the plan diagnostics tools only when a toolbox image is configured. In an air-gapped environment, publish the toolbox image to your private registry. For more information, see xref:how-tos/how-to-admin.adoc#airgap[Air gap installation].
@@ -818,21 +818,38 @@ To avoid this problem, set `mcp.toolboxImage.repository` to the path of the imag
 [#provisioning-imported-day2]
 === Enable day-2 operations for imported clusters
 
-The plan diagnostics tool supports imported clusters only when day-2 operations are enabled in Rancher:
+The plan diagnostics tool supports imported clusters only when day-2 operations are enabled in Rancher. To enable day-2 operations:
 
-* The `imported-day-2-ops` feature flag is enabled. While this feature flag is disabled, the `imported-cluster-day2-ops-enabled` setting and the `rancher.io/operations-enabled` annotation have no effect.
-* The `imported-cluster-day2-ops-enabled` setting exists.
-* The `rancher.io/operations-enabled` annotation of the cluster is set to `true`. If the cluster has no such annotation, the `imported-cluster-day2-ops-enabled` setting must be `true`.
+. Activate the `imported-day-2-ops` feature flag:
+.. Navigate to menu:Global Settings[Feature Flags].
+.. In the row of the `imported-day-2-ops` feature flag, click *⋮* and select *Activate*.
+.. Click btn:[Activate] to confirm.
+. To enable day-2 operations for all imported clusters without a `rancher.io/operations-enabled` annotation, change the default setting:
+.. Navigate to menu:Global Settings[Settings].
+.. In the row of the `imported-cluster-day2-ops-enabled` setting, click *⋮* and select *Edit Setting*.
+.. Select *True* and click btn:[Save].
+. To enable day-2 operations for a single cluster instead, set the `rancher.io/operations-enabled` annotation of the cluster to `true`. Run the following command against the local cluster:
++
+[source,bash]
+----
+kubectl annotate clusters.management.cattle.io <cluster-id> rancher.io/operations-enabled=true --overwrite
+----
++
+Replace `<cluster-id>` with the ID of the cluster in Rancher.
 
-An annotation set to `false` disables day-2 operations for the cluster, regardless of the setting value.
+While the `imported-day-2-ops` feature flag is disabled, the setting and the annotation have no effect. The `imported-cluster-day2-ops-enabled` setting must exist, even when the annotation of the cluster is set to `true`. An annotation set to `false` disables day-2 operations for the cluster, regardless of the setting value.
 
 [#provisioning-autoscaling-flag]
 === Enable cluster autoscaling
 
-The cluster autoscaler scales node pools only when the `cluster-autoscaling` feature flag is enabled in Rancher. Enable this feature flag before users ask {short-project-name} to manage the autoscaling of node pools.
+The cluster autoscaler scales node pools only when the `cluster-autoscaling` feature flag is enabled in Rancher. Enable this feature flag before users ask {short-project-name} to manage the autoscaling of node pools:
+
+. Navigate to menu:Global Settings[Feature Flags].
+. In the row of the `cluster-autoscaling` feature flag, click *⋮* and select *Activate*.
+. Click btn:[Activate] to confirm.
 
 [#provisioning-permissions]
-=== Grant permissions for plan diagnostics
+=== Permissions for plan diagnostics
 
 The plan diagnostics tool runs with the permissions of the user. To use it, a user needs the following permissions:
 
