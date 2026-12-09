@@ -61,9 +61,9 @@ image:multi-agent-selection.png[Agent selection button, width="50%"]
 
 . Select the desired agent from the list.
 
-To return to automatic selection, select *Adaptive Agent(s) Selection* from the list.
+To return to *Adaptive Agent(s) Selection*, select it from the list.
 
-NOTE: Adaptive selection can take longer to respond than manual selection. If Liz selects the same agent for several consecutive prompts in adaptive mode, it suggests switching to manual agent selection.
+NOTE: *Adaptive Agent(s) Selection* can take longer to respond than manual agent selection. If Liz selects the same agent for several consecutive prompts in *Adaptive Agent(s) Selection*, it suggests switching to manual agent selection.
 
 [#prompt-examples]
 == Example Prompts to Try
